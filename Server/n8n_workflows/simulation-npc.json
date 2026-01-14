@@ -1,0 +1,195 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "simulation-npc",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        480
+      ],
+      "id": "74d19465-4b25-46fc-b9c1-3b75423eac83",
+      "name": "Webhook",
+      "webhookId": "0ec7a93d-97e8-4d8c-b883-58ed26e0d64e"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ [{ output: ($json.output ? $json.output : $json) }] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2976,
+        480
+      ],
+      "id": "5db82702-5103-45b1-b6ab-a242cf8c0dd0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.user_prompt }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "={{ $json.body.system_prompt }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2496,
+        480
+      ],
+      "id": "51ea2833-6036-40a7-854f-cfeae4c46764",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+          "mode": "list",
+          "cachedResultName": "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2256,
+        688
+      ],
+      "id": "6e506c9e-861e-45b9-b2b6-2f415c3b3da3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Rhl1IJtalaSU7Zf0",
+          "name": "Jarvis"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=npc-session-{{ $json.body.session_id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2512,
+        720
+      ],
+      "id": "721f6861-d8f8-49b6-b0b4-f62c36a5ea0b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"npc_id\": \"npc_1\",\n  \"action\": \"move_to\",\n  \"target_id\": \"table_1\",\n  \"reasoning\": \"I see the table, I will move to it\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2832,
+        800
+      ],
+      "id": "329b5374-e6a4-460a-a060-5e649a50c557",
+      "name": "Structured Output Parser",
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "main": [
+        []
+      ],
+      "ai_outputParser": [
+        []
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "headers": {
+          "host": "n8n.acebox.eu",
+          "x-forwarded-scheme": "https",
+          "x-forwarded-proto": "https",
+          "x-forwarded-for": "192.168.1.1",
+          "x-real-ip": "192.168.1.1",
+          "content-length": "2107",
+          "user-agent": "UnityPlayer/6000.2.14f1 (UnityWebRequest/1.0, libcurl/8.10.1-DEV)",
+          "accept": "*/*",
+          "accept-encoding": "deflate, gzip",
+          "content-type": "application/json",
+          "x-unity-version": "6000.2.14f1"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "session_id": "2066516331",
+          "system_prompt": "John Doe - You are a professional office worker. You are helpful but focused on your tasks.\n\nYou are an autonomous agent in a simulated office environment. \nYour actions are limited to what the physical world allows.\n\nRULES:\n1. You only know what you see in the 'vision' packet.\n2. If you don't see a target you need, you must use the 'look_around' action to change your orientation.\n3. You cannot teleport. You must 'move_to' locations.\n4. All actions must be returned in JSON format as an intent.\n\nCAPABILITIES:\n- move_to [target_id]: Move to a specific object or zone.\n- look_around [direction]: Rotate to see another part of the room (left, right, back).\n- wait: Do nothing for a short period.\n\nOBJECTIVE:\nOperate realistically based on your personality and the current perception.\n\nSTRICT OUTPUT: Single JSON object only.\nKeys: npc_id, action, target_id, reasoning.\nActions: wait, move_to, look_around_left, look_around_right, look_around_back, step_forward, step_backward, step_left, step_right.",
+          "user_prompt": "Осмотрись и действуй по обстановке.\n\nPerceptionSummary: status=standing, yaw=188°, visible=1, reached=0, consecutive_rotations=0\n\nPerception: {\"npc_id\":\"npc_1\",\"self\":{\"location\":\"OFFICE_MAIN\",\"status\":\"standing\",\"yaw_deg\":188.3,\"position\":{\"x\":-13.00,\"y\":0.97,\"z\":-F2}},\"time\":{\"now\":0.00,\"scale\":F2},\"vision\":[{\"id\":\"table-1\",\"type\":\"furniture\",\"description\":\"Work Table\",\"distance\":14.72,\"angle_deg\":14.4,\"relative_position\":\"far\"}],\"nearby_environment\":[],\"available_actions\":[\"wait\",\"look_around_left\",\"look_around_right\",\"look_around_back\",\"step_forward\",\"step_backward\",\"step_left\",\"step_right\",\"move_to\"],\"known_target_ids\":[\"coffe-table-1\",\"chair-1\",\"table-1\",\"relax-1\",\"Work Zone\"],\"state\":{\"pleasure\":50.0,\"work_hours\":0.00,\"can_work\":true,\"mood\":\"neutral\",\"needs\":[],\"punishment\":0,\"max_punishment\":10,\"is_dead\":false},\"step_distance\":2.0,\"consecutive_rotations\":0}"
+        },
+        "webhookUrl": "http://localhost:5678/webhook/simulation-npc",
+        "executionMode": "production"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2c5b1575ddd1ce97f568eb6f35b192523455a69713066ed09981997135e408e8"
+  }
+}

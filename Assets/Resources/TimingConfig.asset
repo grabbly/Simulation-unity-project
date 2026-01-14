@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f706711fe82b458ea54ef926707f559, type: 3}
+  m_Name: TimingConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TimingConfig
+  delayBeforeActionExecution: 1
+  delayBeforeNextDecision: 2
+  aiDecisionInterval: 5
+  subtitleDisplayDuration: 10
+  subtitleFadeOutDuration: 0.5
+  rotationDuration: 0.3
+  cameraFollowDuration: 0.5
+  punishmentCheckInterval: 4
+  statsDisplayUpdateInterval: 0.5
+  httpRequestTimeout: 20
+  uiUpdateThrottle: 0.1
